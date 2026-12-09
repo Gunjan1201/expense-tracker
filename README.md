@@ -20,7 +20,7 @@ A small, typed command-line tool for tracking personal expenses. Data is stored 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/expense-tracker.git
+git clone https://github.com/Gunjan1201/expense-tracker.git
 cd expense-tracker
 uv sync
 ```
