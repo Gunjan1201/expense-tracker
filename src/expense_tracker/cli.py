@@ -9,6 +9,9 @@ from expense_tracker.config import get_data_file
 from expense_tracker.models import Category, Expense
 from expense_tracker.storage import ExpenseStore, StorageError
 
+import asyncio
+from expense_tracker.rates import RatesError, fetch_rates
+
 
 def cmd_add(store: ExpenseStore, args: argparse.Namespace) -> int:
     expense = Expense(
@@ -53,6 +56,18 @@ def cmd_delete(store: ExpenseStore, args: argparse.Namespace) -> int:
     print(f"Error: no expense with id '{args.id}'", file=sys.stderr)
     return 1
 
+def cmd_convert(store: ExpenseStore, args: argparse.Namespace) -> int:
+    total = sum((e.amount for e in store.load()), Decimal("0"))
+    try:
+        rates = asyncio.run(fetch_rates(args.base, args.to))
+    except RatesError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    print(f"Total: {total} {args.base}")
+    for currency, rate in rates.items():
+        print(f"  {currency}: {(total * rate).quantize(Decimal('0.01'))}")
+    return 0
+
 
 def build_parser() -> argparse.ArgumentParser:
     categories = [c.value for c in Category]
@@ -76,6 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_del.add_argument("id")
     p_del.set_defaults(func=cmd_delete)
 
+    p_conv = sub.add_parser("convert", help="convert your total to other currencies")
+    p_conv.add_argument("--base", default="USD")
+    p_conv.add_argument("--to", nargs="+", required=True)
+    p_conv.set_defaults(func=cmd_convert)
+    
     return parser
 
 
