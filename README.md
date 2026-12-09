@@ -145,6 +145,4 @@ expense-tracker/
 | `corrupted` error on `list` | Fix or delete the data file shown in the error message |
 | `convert` fails | Check your internet connection and the current API URL in `rates.py` |
 
-## License
 
-MIT (or choose your own).
